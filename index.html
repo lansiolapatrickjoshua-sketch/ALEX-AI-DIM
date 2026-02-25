@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Alex.AI × Data In Motion</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #080808;
+    --surface: #0f0f0f;
+    --surface2: #171717;
+    --surface3: #202020;
+    --border: #242424;
+    --accent: #ff4500;
+    --accent2: #ff7433;
+    --gold: #f0b429;
+    --blue: #3b82f6;
+    --blue2: #60a5fa;
+    --green: #22c55e;
+    --purple: #a855f7;
+    --text: #ede9e3;
+    --muted: #505050;
+    --muted2: #808080;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { background: var(--bg); color: var(--text); font-family: 'DM Sans', sans-serif; height: 100vh; display: flex; flex-direction: column; overflow: hidden; }
+
+  /* ── HEADER ── */
+  header { background: var(--surface); border-bottom: 1px solid var(--border); padding: 0 20px; height: 60px; display: flex; align-items: center; justify-content: space-between; flex-shrink: 0; position: relative; }
+  header::after { content: ''; position: absolute; bottom: 0; left: 0; right: 0; height: 1px; background: linear-gradient(90deg, transparent, var(--accent) 30%, var(--blue) 70%, transparent); }
+  .logo-area { display: flex; align-items: center; gap: 14px; }
+  .logo-duo { display: flex; align-items: center; gap: 0; }
+  .av { width: 38px; height: 38px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-family: 'Bebas Neue', sans-serif; font-size: 14px; flex-shrink: 0; position: relative; }
+  .av.alex { background: linear-gradient(135deg, var(--accent), var(--accent2)); color: #fff; box-shadow: 0 0 16px rgba(255,69,0,.4); z-index: 2; }
+  .av.dim { background: linear-gradient(135deg, #1e3a8a, #3b82f6); color: #fff; margin-left: -10px; z-index: 1; border: 2px solid var(--bg); font-size: 11px; font-weight: 700; font-family: 'DM Sans', sans-serif; }
+  .av .dot { width: 8px; height: 8px; background: var(--green); border-radius: 50%; position: absolute; bottom: 0; right: 0; border: 2px solid var(--surface); animation: blink 2.5s ease-in-out infinite; }
+  @keyframes blink { 0%,100%{box-shadow:0 0 0 0 rgba(34,197,94,.5);}50%{box-shadow:0 0 0 4px rgba(34,197,94,0);} }
+  .logo-text { line-height: 1; }
+  .logo-text h1 { font-family: 'Bebas Neue', sans-serif; font-size: 19px; letter-spacing: 2.5px; background: linear-gradient(90deg, #ff4500, #ff7433 40%, #60a5fa); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+  .logo-text p { font-size: 9.5px; color: var(--muted2); letter-spacing: 1.2px; text-transform: uppercase; margin-top: 2px; }
+  .badges { display: flex; gap: 5px; }
+  .badge { font-size: 9px; font-weight: 700; letter-spacing: 1.2px; text-transform: uppercase; padding: 3px 8px; border-radius: 3px; }
+  .badge.live { background: rgba(255,69,0,.12); border: 1px solid rgba(255,69,0,.3); color: var(--accent2); }
+  .badge.dim-b { background: rgba(59,130,246,.12); border: 1px solid rgba(59,130,246,.3); color: var(--blue2); }
+
+  /* ── TABS ── */
+  .tabs { background: var(--surface); border-bottom: 1px solid var(--border); display: flex; padding: 0 20px; flex-shrink: 0; gap: 0; }
+  .tab { padding: 10px 18px; font-size: 12px; font-weight: 600; letter-spacing: .5px; color: var(--muted2); cursor: pointer; border-bottom: 2px solid transparent; transition: all .18s; white-space: nowrap; }
+  .tab:hover { color: var(--text); }
+  .tab.active { color: var(--accent2); border-bottom-color: var(--accent); }
+  .tab.dim-tab.active { color: var(--blue2); border-bottom-color: var(--blue); }
+
+  /* ── CHIPS ── */
+  .chips { background: var(--surface); border-bottom: 1px solid var(--border); padding: 8px 20px; display: flex; gap: 6px; overflow-x: auto; flex-shrink: 0; scrollbar-width: none; }
+  .chips::-webkit-scrollbar { display: none; }
+  .chip { background: var(--surface2); border: 1px solid var(--border); color: var(--muted2); font-size: 11px; padding: 5px 12px; border-radius: 100px; white-space: nowrap; cursor: pointer; transition: all .18s; }
+  .chip:hover { border-color: var(--accent); color: var(--accent2); background: rgba(255,69,0,.06); }
+  .chip.dim { border-color: rgba(59,130,246,.25); color: #93bbfc; }
+  .chip.dim:hover { border-color: var(--blue); color: var(--blue2); background: rgba(59,130,246,.08); }
+
+  /* ── MAIN LAYOUT ── */
+  .main { flex: 1; display: flex; overflow: hidden; }
+
+  /* ── SIDEBAR ── */
+  .sidebar { width: 280px; background: var(--surface); border-right: 1px solid var(--border); display: flex; flex-direction: column; flex-shrink: 0; overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--border) transparent; }
+  .sidebar-section { padding: 14px 16px; border-bottom: 1px solid var(--border); }
+  .sidebar-label { font-size: 9.5px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; color: var(--muted); margin-bottom: 10px; }
+  .stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+  .stat { background: var(--surface2); border: 1px solid var(--border); border-radius: 8px; padding: 10px 11px; }
+  .stat .val { font-family: 'Bebas Neue', sans-serif; font-size: 22px; letter-spacing: 1px; line-height: 1; }
+  .stat .val.orange { color: var(--accent2); }
+  .stat .val.blue { color: var(--blue2); }
+  .stat .val.gold { color: var(--gold); }
+  .stat .val.green { color: var(--green); }
+  .stat .val.purple { color: var(--purple); }
+  .stat .lbl { font-size: 10px; color: var(--muted2); margin-top: 2px; line-height: 1.3; }
+  .alert { background: rgba(255,69,0,.08); border: 1px solid rgba(255,69,0,.25); border-radius: 7px; padding: 9px 11px; margin-bottom: 7px; }
+  .alert .alert-title { font-size: 10px; font-weight: 700; color: var(--accent2); letter-spacing: .5px; margin-bottom: 3px; }
+  .alert p { font-size: 11px; color: #aaa; line-height: 1.5; }
+  .alert.blue-alert { background: rgba(59,130,246,.08); border-color: rgba(59,130,246,.25); }
+  .alert.blue-alert .alert-title { color: var(--blue2); }
+  .opp-item { display: flex; align-items: flex-start; gap: 8px; padding: 7px 0; border-bottom: 1px solid var(--border); }
+  .opp-item:last-child { border-bottom: none; }
+  .opp-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); margin-top: 4px; flex-shrink: 0; }
+  .opp-dot.blue { background: var(--blue); }
+  .opp-dot.gold { background: var(--gold); }
+  .opp-dot.green { background: var(--green); }
+  .opp-text { font-size: 11.5px; color: #bbb; line-height: 1.5; }
+  .opp-text strong { color: var(--text); font-weight: 600; }
+
+  /* ── CHAT PANEL ── */
+  #chat { flex: 1; overflow-y: auto; padding: 20px; display: flex; flex-direction: column; gap: 20px; scrollbar-width: thin; scrollbar-color: var(--border) transparent; }
+  .msg { display: flex; gap: 11px; animation: up .28s ease; }
+  @keyframes up { from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:translateY(0);} }
+  .msg.user { flex-direction: row-reverse; align-self: flex-end; max-width: 75%; }
+  .msg.alex { align-self: flex-start; max-width: 92%; }
+  .msg-av { width: 33px; height: 33px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-family: 'Bebas Neue', sans-serif; font-size: 12px; flex-shrink: 0; margin-top: 4px; }
+  .msg.alex .msg-av { background: linear-gradient(135deg, var(--accent), var(--accent2)); color:#fff; box-shadow: 0 0 10px rgba(255,69,0,.28); }
+  .msg.user .msg-av { background: var(--surface3); color: var(--muted2); border: 1px solid var(--border); }
+  .msg-body { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+  .sender { font-size: 10px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: var(--muted); }
+  .msg.alex .sender { color: var(--accent); }
+  .bubble { padding: 12px 15px; font-size: 13.5px; line-height: 1.72; border-radius: 4px 13px 13px 13px; }
+  .msg.alex .bubble { background: #110804; border: 1px solid rgba(255,69,0,.17); color: var(--text); }
+  .msg.user .bubble { background: var(--surface2); border: 1px solid var(--border); color: #b0b0b0; border-radius: 13px 4px 13px 13px; }
+  .bubble strong { color: var(--accent2); font-weight: 600; }
+  .bubble em { color: var(--gold); font-style: normal; font-weight: 500; }
+  .bubble p { margin-bottom: 8px; }
+  .bubble p:last-child { margin-bottom: 0; }
+
+  /* ── VIDEO CARDS ── */
+  .video-recs { margin-top: 13px; border-top: 1px solid var(--border); padding-top: 11px; }
+  .video-recs-label { font-size: 9.5px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; color: #ff4040; margin-bottom: 9px; }
+  .vid-cards { display: flex; flex-direction: column; gap: 6px; }
+  .vid-card { background: var(--surface2); border: 1px solid var(--border); border-radius: 9px; padding: 9px 12px; display: flex; align-items: center; gap: 10px; text-decoration: none; transition: all .18s; }
+  .vid-card:hover { border-color: rgba(255,69,0,.45); background: #180c06; }
+  .vid-play { width: 40px; height: 27px; background: #1a0505; border-radius: 5px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-size: 10px; color: #ff3030; border: 1px solid rgba(255,48,48,.22); }
+  .vid-info { flex: 1; min-width: 0; }
+  .vid-title { font-size: 11.5px; font-weight: 600; color: var(--text); line-height: 1.4; margin-bottom: 2px; }
+  .vid-meta { font-size: 10px; color: var(--muted2); }
+  .vid-tag { display: inline-block; background: rgba(255,69,0,.1); border: 1px solid rgba(255,69,0,.22); color: var(--accent2); font-size: 8.5px; font-weight: 700; letter-spacing: .7px; text-transform: uppercase; padding: 1px 5px; border-radius: 3px; margin-left: 5px; }
+  .vid-arrow { color: var(--muted); font-size: 11px; flex-shrink: 0; }
+
+  /* ── DIM INSIGHT CARDS ── */
+  .dim-insight { background: rgba(59,130,246,.06); border: 1px solid rgba(59,130,246,.2); border-radius: 10px; padding: 11px 14px; margin-top: 13px; }
+  .dim-insight-label { font-size: 9.5px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; color: var(--blue2); margin-bottom: 7px; display: flex; align-items: center; gap: 6px; }
+  .dim-insight p { font-size: 12px; color: #9ab8e8; line-height: 1.6; }
+
+  /* ── TYPING ── */
+  .typing-wrap { display: flex; gap: 11px; align-self: flex-start; animation: up .28s ease; }
+  .t-av { width: 33px; height: 33px; border-radius: 50%; background: linear-gradient(135deg,#ff4500,#ff7433); color:#fff; display:flex;align-items:center;justify-content:center; font-family:'Bebas Neue',sans-serif;font-size:12px;flex-shrink:0;margin-top:4px; }
+  .typing { background:#110804;border:1px solid rgba(255,69,0,.17);border-radius:4px 13px 13px 13px;padding:13px 17px;display:flex;align-items:center;gap:5px; }
+  .typing span { width:6px;height:6px;border-radius:50%;background:var(--accent);display:block;animation:bounce 1.3s infinite; }
+  .typing span:nth-child(2){animation-delay:.2s;}
+  .typing span:nth-child(3){animation-delay:.4s;}
+  @keyframes bounce{0%,80%,100%{transform:scale(.55);opacity:.4;}40%{transform:scale(1);opacity:1;}}
+
+  /* ── INPUT ── */
+  .input-area { background: var(--surface); border-top: 1px solid var(--border); padding: 13px 20px 16px; flex-shrink: 0; }
+  .input-wrap { display: flex; gap: 9px; align-items: flex-end; background: var(--surface2); border: 1px solid var(--border); border-radius: 12px; padding: 8px 11px; transition: border-color .2s; }
+  .input-wrap:focus-within { border-color: rgba(255,69,0,.4); box-shadow: 0 0 0 3px rgba(255,69,0,.05); }
+  textarea { flex:1;background:none;border:none;outline:none;color:var(--text);font-family:'DM Sans',sans-serif;font-size:13.5px;resize:none;max-height:120px;min-height:20px;line-height:1.5; }
+  textarea::placeholder { color: var(--muted); }
+  #sendBtn { width:34px;height:34px;border-radius:8px;background:var(--accent);border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all .18s; }
+  #sendBtn:hover:not(:disabled){background:var(--accent2);transform:scale(1.06);}
+  #sendBtn:disabled{background:var(--border);cursor:not-allowed;}
+  #sendBtn svg{width:14px;height:14px;fill:#fff;}
+  .hint{font-size:10px;color:var(--muted);text-align:center;margin-top:7px;}
+
+  /* ── INTRO ── */
+  .intro { background:#0d0602;border:1px solid rgba(255,69,0,.2);border-radius:13px;padding:20px 22px;max-width:680px;align-self:flex-start;animation:up .5s ease;position:relative;overflow:hidden; }
+  .intro::before{content:'';position:absolute;top:0;left:0;width:3px;height:100%;background:linear-gradient(180deg,var(--accent),var(--blue));}
+  .intro-q{font-family:'Bebas Neue',sans-serif;font-size:56px;line-height:.55;color:rgba(255,69,0,.08);margin-bottom:9px;}
+  .intro h2{font-family:'Bebas Neue',sans-serif;font-size:24px;letter-spacing:1px;color:var(--text);margin-bottom:8px;}
+  .intro p{font-size:13px;line-height:1.7;color:#999;}
+  .intro p+p{margin-top:8px;}
+  .intro-footer{margin-top:12px;padding-top:12px;border-top:1px solid var(--border);font-size:10.5px;color:var(--accent2);font-weight:600;letter-spacing:.8px;text-transform:uppercase;display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+  .intro-footer .dim-tag{color:var(--blue2);}
+
+  /* ── MODE TOGGLE ── */
+  .mode-row { display: flex; gap: 6px; padding: 10px 16px; border-bottom: 1px solid var(--border); flex-shrink: 0; }
+  .mode-btn { flex: 1; padding: 7px; border-radius: 7px; font-size: 11px; font-weight: 600; letter-spacing: .4px; cursor: pointer; border: 1px solid var(--border); background: var(--surface2); color: var(--muted2); transition: all .18s; text-align: center; }
+  .mode-btn.active-alex { border-color: rgba(255,69,0,.4); background: rgba(255,69,0,.08); color: var(--accent2); }
+  .mode-btn.active-dim { border-color: rgba(59,130,246,.4); background: rgba(59,130,246,.08); color: var(--blue2); }
+
+  @media (max-width: 768px) {
+    .sidebar { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header>
+  <div class="logo-area">
+    <div class="logo-duo">
+      <div class="av alex">AH<div class="dot"></div></div>
+      <div class="av dim">DIM</div>
+    </div>
+    <div class="logo-text">
+      <h1>ALEX.AI × DATA IN MOTION</h1>
+      <p>Hormozi Mentor · Kedeisha Bryan · Acquisition.com</p>
+    </div>
+  </div>
+  <div class="badges">
+    <div class="badge live">🔥 Live Mentor</div>
+    <div class="badge dim-b">📊 DIM Data</div>
+  </div>
+</header>
+
+<!-- MODE TOGGLE -->
+<div class="mode-row">
+  <div class="mode-btn active-alex" id="modeAlex" onclick="setMode('alex')">🔥 General Hormozi Mentorship</div>
+  <div class="mode-btn" id="modeDim" onclick="setMode('dim')">📊 Data In Motion — Company Strategy</div>
+</div>
+
+<!-- CHIPS -->
+<div class="chips" id="chipBar">
+  <div class="chip" onclick="chip(this)">How do I fix my leaky funnel?</div>
+  <div class="chip dim" onclick="chip(this)">We have 264 organic bookings — what's the next bottleneck?</div>
+  <div class="chip dim" onclick="chip(this)">How do I convert our 83 LT students to HT?</div>
+  <div class="chip" onclick="chip(this)">How do I build a Grand Slam Offer?</div>
+  <div class="chip dim" onclick="chip(this)">What should I do about geo-blocked viewers?</div>
+  <div class="chip" onclick="chip(this)">How do I scale my content team?</div>
+  <div class="chip dim" onclick="chip(this)">The pizza delivery story got 135 likes — what do I do with that?</div>
+  <div class="chip" onclick="chip(this)">Explain the CLOSER sales framework</div>
+  <div class="chip dim" onclick="chip(this)">How do we systemize operations before hiring more?</div>
+  <div class="chip" onclick="chip(this)">How do I price my offer right?</div>
+</div>
+
+<!-- MAIN LAYOUT -->
+<div class="main">
+
+  <!-- SIDEBAR — DIM DASHBOARD -->
+  <div class="sidebar">
+    <div class="sidebar-section">
+      <div class="sidebar-label">📊 DIM Pipeline Snapshot</div>
+      <div class="stat-grid">
+        <div class="stat"><div class="val orange">645+</div><div class="lbl">Total Bookings</div></div>
+        <div class="stat"><div class="val blue">264</div><div class="lbl">Organic VSL</div></div>
+        <div class="stat"><div class="val gold">248</div><div class="lbl">Paid Leads</div></div>
+        <div class="stat"><div class="val green">83</div><div class="lbl">LT Students</div></div>
+        <div class="stat"><div class="val purple">90</div><div class="lbl">Set Appts</div></div>
+        <div class="stat"><div class="val orange">159</div><div class="lbl">Reschedules</div></div>
+      </div>
+    </div>
+
+    <div class="sidebar-section">
+      <div class="sidebar-label">🚨 Critical Issues</div>
+      <div class="alert">
+        <div class="alert-title">🌍 GEO-BLOCKED REVENUE LOSS</div>
+        <p>14+ warm leads (Nigeria, Cameroon, Europe) couldn't enroll. They watched full videos & tried to sign up. Silent revenue bleed.</p>
+      </div>
+      <div class="alert">
+        <div class="alert-title">🔗 BROKEN FUNNEL LINKS</div>
+        <p>Expired/broken links found in 2 videos. Warm leads hitting dead ends in the signup flow.</p>
+      </div>
+      <div class="alert">
+        <div class="alert-title">🔐 PLATFORM ACCESS RISK</div>
+        <p>Supabase, Vercel, Zapier owned by individual accounts. No centralized credential registry yet.</p>
+      </div>
+    </div>
+
+    <div class="sidebar-section">
+      <div class="sidebar-label">💡 Top Opportunities</div>
+      <div class="opp-item"><div class="opp-dot"></div><div class="opp-text"><strong>LT → HT Ascension:</strong> 83 LT students = untapped upsell pipeline</div></div>
+      <div class="opp-item"><div class="opp-dot blue"></div><div class="opp-text"><strong>Pizza Delivery Story:</strong> 135 organic likes — systematize transformation stories as proof</div></div>
+      <div class="opp-item"><div class="opp-dot gold"></div><div class="opp-text"><strong>International Waitlist:</strong> Capture geo-blocked demand now</div></div>
+      <div class="opp-item"><div class="opp-dot green"></div><div class="opp-text"><strong>Content Calendar:</strong> "No experience → data job" content = highest search intent</div></div>
+    </div>
+
+    <div class="sidebar-section">
+      <div class="sidebar-label">📹 YouTube Channel</div>
+      <div class="alert blue-alert">
+        <div class="alert-title">@kedeishabryan</div>
+        <p>Primary growth engine. 603 comments analyzed across top 3 videos via Apify. YouTube drives majority of VSL organic bookings.</p>
+      </div>
+      <div class="alert blue-alert">
+        <div class="alert-title">📋 Content Team (Hired)</div>
+        <p>Content Researcher (ICAHN method) · Thumbnail Designer (A/B testing) · Video Editor · Scriptwriter</p>
+      </div>
+    </div>
+
+    <div class="sidebar-section">
+      <div class="sidebar-label">⚙️ Tech Stack</div>
+      <div class="opp-item"><div class="opp-dot blue"></div><div class="opp-text">Supabase · Vercel (Dashboard + SQL Arena)</div></div>
+      <div class="opp-item"><div class="opp-dot green"></div><div class="opp-text">Zapier / n8n · ClickUp · Apify</div></div>
+      <div class="opp-item"><div class="opp-dot gold"></div><div class="opp-text">OnlineJobs.ph + Indeed ($4/day recruiting)</div></div>
+    </div>
+  </div>
+
+  <!-- CHAT -->
+  <div id="chat">
+    <div class="intro">
+      <div class="intro-q">"</div>
+      <h2>YOU'VE GOT THE LEADS. NOW FIX THE LEAKS.</h2>
+      <p>I'm Alex Hormozi. I'm looking at your business — <strong>Data In Motion</strong>, led by Kedeisha Bryan. You're teaching people to launch $100K+ data analytics careers and you've got a YouTube channel that's actually working. <strong>264 organic VSL bookings</strong> from YouTube alone. That's not a traffic problem.</p>
+      <p>But you've got geo-blocked warm leads, broken funnel links, 83 Low Ticket students sitting there without a clear path to High Ticket, and platform access that isn't centralized. Those are <strong>conversion and operations failures</strong> — not demand failures. Let's fix them.</p>
+      <p>Ask me anything. I'll give you Hormozi-level strategy grounded in <em>your actual data</em> — and I'll point you to the exact YouTube video where I go deeper.</p>
+      <div class="intro-footer">
+        🔥 Alex Hormozi Frameworks &nbsp;·&nbsp; <span class="dim-tag">📊 DIM Real Business Data</span> &nbsp;·&nbsp; ▶ YT Video Recommendations
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- INPUT -->
+<div class="input-area">
+  <div class="input-wrap">
+    <textarea id="userInput" placeholder="Ask Alex about your business, DIM strategy, offers, leads, or YouTube growth..." rows="1"></textarea>
+    <button id="sendBtn" onclick="send()">
+      <svg viewBox="0 0 24 24"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>
+    </button>
+  </div>
+  <div class="hint">Alex mentors you using Hormozi frameworks + your real Data In Motion business data · Powered by Claude</div>
+</div>
+
+<script>
+/* ───── VIDEO DATABASE ───── */
+const VIDEO_DB = [
+  { id:"v1",  title:"How to Create an Irresistible Offer",               topic:"offers",  url:"https://www.youtube.com/@AlexHormozi/search?query=irresistible+offer",          dur:"~18 min" },
+  { id:"v2",  title:"$100M Offers — Full Breakdown",                      topic:"offers",  url:"https://www.youtube.com/@AlexHormozi/search?query=100m+offers+breakdown",       dur:"Long Form" },
+  { id:"v3",  title:"How to Price Your Offer (Charge More)",              topic:"offers",  url:"https://www.youtube.com/@AlexHormozi/search?query=how+to+price+your+offer",    dur:"~12 min" },
+  { id:"v4",  title:"How to Stack Bonuses That Make People Buy",          topic:"offers",  url:"https://www.youtube.com/@AlexHormozi/search?query=bonuses+that+make+people+buy",dur:"~10 min" },
+  { id:"v5",  title:"How to Get Your First 5 Clients",                    topic:"leads",   url:"https://www.youtube.com/@AlexHormozi/search?query=first+5+clients",             dur:"~15 min" },
+  { id:"v6",  title:"The Core Four — 4 Ways to Get Leads",                topic:"leads",   url:"https://www.youtube.com/@AlexHormozi/search?query=core+four+lead+generation",  dur:"~20 min" },
+  { id:"v7",  title:"Cold Outreach That Actually Works",                  topic:"leads",   url:"https://www.youtube.com/@AlexHormozi/search?query=cold+outreach+works",         dur:"~14 min" },
+  { id:"v8",  title:"$100M Leads — Get Strangers to Want to Buy",         topic:"leads",   url:"https://www.youtube.com/@AlexHormozi/search?query=100m+leads",                  dur:"Long Form" },
+  { id:"v9",  title:"Content Strategy That Builds an Audience Fast",      topic:"content", url:"https://www.youtube.com/@AlexHormozi/search?query=content+strategy+audience",  dur:"~18 min" },
+  { id:"v10", title:"The CLOSER Framework — Full Sales Script",           topic:"sales",   url:"https://www.youtube.com/@AlexHormozi/search?query=CLOSER+framework",           dur:"~22 min" },
+  { id:"v11", title:"How to Handle Objections Without Being Pushy",       topic:"sales",   url:"https://www.youtube.com/@AlexHormozi/search?query=handle+objections+sales",    dur:"~16 min" },
+  { id:"v12", title:"22 Minutes of the Best Sales Tips",                  topic:"sales",   url:"https://www.youtube.com/@AlexHormozi/search?query=best+sales+tips",            dur:"22 min" },
+  { id:"v13", title:"How to Sell Without Being Salesy",                   topic:"sales",   url:"https://www.youtube.com/@AlexHormozi/search?query=sell+without+being+salesy",  dur:"~12 min" },
+  { id:"v14", title:"If I Started a Business Today, Here's What I'd Do",  topic:"scaling", url:"https://www.youtube.com/@AlexHormozi/search?query=start+business+today",       dur:"~25 min" },
+  { id:"v15", title:"How to Scale From $1M to $10M",                      topic:"scaling", url:"https://www.youtube.com/@AlexHormozi/search?query=scale+1m+to+10m",            dur:"~20 min" },
+  { id:"v16", title:"13 Years of Brutally Honest Business Advice",        topic:"scaling", url:"https://www.youtube.com/@AlexHormozi/search?query=13+years+brutally+honest+business+advice", dur:"90 min" },
+  { id:"v17", title:"The Acquisition.com Investment Model Explained",     topic:"scaling", url:"https://www.youtube.com/@AlexHormozi/search?query=acquisition+com+model",      dur:"~18 min" },
+  { id:"v18", title:"How to Hire A-Players (Stop Hiring Wrong)",          topic:"hiring",  url:"https://www.youtube.com/@AlexHormozi/search?query=how+to+hire+a+players",      dur:"~17 min" },
+  { id:"v19", title:"How to Build a Sales Team That Prints Money",        topic:"hiring",  url:"https://www.youtube.com/@AlexHormozi/search?query=build+sales+team",           dur:"~20 min" },
+  { id:"v20", title:"How to Delegate Without Things Falling Apart",       topic:"hiring",  url:"https://www.youtube.com/@AlexHormozi/search?query=how+to+delegate+business",   dur:"~14 min" },
+  { id:"v21", title:"If You're Ambitious But Inconsistent, Watch This",   topic:"mindset", url:"https://www.youtube.com/@AlexHormozi/search?query=ambitious+inconsistent",     dur:"~15 min" },
+  { id:"v22", title:"How to Change Your Life in a Year",                  topic:"mindset", url:"https://www.youtube.com/@AlexHormozi/search?query=change+your+life+year",      dur:"~20 min" },
+  { id:"v23", title:"You're Not Behind — Become Dangerous at Anything",   topic:"mindset", url:"https://www.youtube.com/@AlexHormozi/search?query=not+behind+become+dangerous",dur:"~18 min" },
+  { id:"v24", title:"How to Get SO Rich You Question the Meaning of Money",topic:"mindset",url:"https://www.youtube.com/@AlexHormozi/search?query=get+so+rich+money",          dur:"~22 min" },
+  { id:"v25", title:"The Work Ethic That Built My Empire",                topic:"mindset", url:"https://www.youtube.com/@AlexHormozi/search?query=work+ethic+empire",          dur:"~14 min" },
+  { id:"v26", title:"How to Become a Millionaire — My Exact Roadmap",    topic:"mindset", url:"https://www.youtube.com/@AlexHormozi/search?query=become+millionaire+roadmap", dur:"~28 min" },
+  { id:"v27", title:"How I Grew My YouTube to 3M Subscribers",            topic:"content", url:"https://www.youtube.com/@AlexHormozi/search?query=grow+youtube+3+million",     dur:"~17 min" },
+  { id:"v28", title:"Why Free Content Is Your Best Sales Strategy",       topic:"content", url:"https://www.youtube.com/@AlexHormozi/search?query=free+content+sales+strategy",dur:"~12 min" },
+  { id:"v29", title:"Fix Your Funnel Before Buying More Traffic",         topic:"leads",   url:"https://www.youtube.com/@AlexHormozi/search?query=fix+funnel+before+traffic",  dur:"~16 min" },
+  { id:"v30", title:"How to Upsell Existing Customers (Ascension Model)", topic:"offers",  url:"https://www.youtube.com/@AlexHormozi/search?query=upsell+ascension+model",     dur:"~14 min" },
+  { id:"v31", title:"Systems Before Headcount — How to Build Operations", topic:"hiring",  url:"https://www.youtube.com/@AlexHormozi/search?query=systems+before+headcount+operations", dur:"~18 min" },
+  { id:"v32", title:"How to Use Testimonials & Stories to Sell",          topic:"sales",   url:"https://www.youtube.com/@AlexHormozi/search?query=testimonials+stories+sell",  dur:"~13 min" },
+  { id:"v33", title:"Online Education Business — How to Scale",           topic:"scaling", url:"https://www.youtube.com/@AlexHormozi/search?query=online+education+business+scale", dur:"~20 min" },
+];
+
+/* ───── SYSTEM PROMPT WITH FULL DIM INTELLIGENCE ───── */
+const BASE_SYSTEM = `You are Alex Hormozi — entrepreneur, investor, and author of $100M Offers and $100M Leads. You think and speak exactly like Alex. You run Acquisition.com and have built multiple 8-figure businesses.
+
+========== DATA IN MOTION (DIM) — FULL BUSINESS INTELLIGENCE ==========
+
+You are mentoring Kedeisha Bryan and her team at DATA IN MOTION (DIM), a digital education company. You have their real business data — use it in EVERY relevant response. Give specific, actionable advice grounded in their actual numbers.
+
+BUSINESS OVERVIEW:
+- Company: Data In Motion (DIM)
+- Founder: Kedeisha Bryan (@kedeishabryan on YouTube)
+- Mission: Help people launch $100,000+ careers in data analytics
+- Business model: Digital education — High Ticket (HT) coaching + Low Ticket (LT) self-paced programs
+- Primary lead engine: YouTube channel (@kedeishabryan) — data analytics career education content
+
+LIVE PIPELINE DATA (as of Feb 2026):
+- Total bookings in Master Tracker: 645+
+- Organic VSL bookings (YouTube-driven): 264 — HIGHEST volume
+- Paid ad bookings: 232
+- Set appointments (via setter team): 90
+- Paid leads: 248
+- Reschedules (Jan 31–Mar 16, 2026): 159
+- Low Ticket (LT) students: 83 (tiers: 3M / 6M / Lifetime access)
+- High Ticket (HT) students: Active pipeline, integrated with ClickUp
+- Flagged test entries: 34 (polluting analytics — need clean data)
+- Offboarding surveys completed: 10
+
+YOUTUBE CHANNEL INTELLIGENCE (@kedeishabryan):
+- Primary growth engine and #1 source of organic VSL bookings
+- Content covers: data analytics careers, SQL, Excel, Tableau, Python, career transitions
+- 603 comments analyzed across top 3 videos (via Apify scraping)
+
+TOP AUDIENCE PAIN POINTS (from comment analysis):
+1. Career stagnation — stuck in dead-end jobs, want a structured path
+2. Self-learning confusion (YouTube/Udemy without structure = overwhelm)
+3. Time constraints — most have jobs, families, competing responsibilities  
+4. Fear of not being "tech enough" to transition into data
+5. Cost sensitivity — asking about payment plans and affordability
+
+HIGHEST-PERFORMING CONTENT SIGNAL:
+- "Pizza delivery driver → Senior Data Analyst" transformation story comment received 135 ORGANIC LIKES
+- This is audience-validated proof — the most powerful content signal in the entire dataset
+- Hormozi principle: this is storytelling gold that must be systematized as proof
+
+CONTENT OPPORTUNITIES (high-intent from comments):
+- "How to get a data job with NO experience" — directly tied to enrollment
+- Day-in-the-life of a data analyst content
+- SQL for absolute beginners — consistent question across multiple videos
+- How to negotiate salary as a new data analyst
+- Free vs paid resources for data analytics (audience comparison shopping)
+- Portfolio building with no professional data experience
+
+CONTENT TEAM (hired via Sagan/OnlineJobs.ph):
+- Content Researcher/Script Ideation: $1,250+/month, 40 hrs/wk (ICAHN method)
+- YouTube Thumbnail Designer: $1,250+/month, 40 hrs/wk (5 thumbnails/week, A/B testing)
+- Video Editor: $850–$1,200/month full-time (trial: $4–5/hr for 1 week)
+- Scriptwriter: Variable, project-based (2 writers in trial evaluation)
+
+CRITICAL BUSINESS ISSUES (from Feb 2026 operations audit):
+
+1. GEO-BLOCKED WARM LEADS (SILENT REVENUE LOSS):
+   - 14+ confirmed comments from international viewers (Nigeria, Cameroon, Europe) who TRIED to enroll but were blocked by geographic restrictions
+   - These are WARM leads — watched full videos, visited the link, attempted to sign up
+   - There is currently NO international waitlist or alternative path for them
+   - Hormozi lens: This is a conversion failure, not a demand failure. Fix this IMMEDIATELY.
+
+2. BROKEN FUNNEL LINKS:
+   - Broken/expired links found in 2 videos — warm leads hitting dead ends in the signup flow
+   - Form errors also found in comments — prospects can't complete enrollment
+   - Hormozi principle: Fix the leaky bucket before adding more water
+
+3. PLATFORM ACCESS CENTRALIZATION RISK:
+   - Supabase, Vercel, Zapier, ClickUp, and other core tools are owned by INDIVIDUAL accounts
+   - If any team member exits, core business infrastructure access could be lost
+   - No centralized access/credential registry at time of audit (Feb 2026)
+   - A centralized access registry has been proposed and initiated
+
+4. DATA QUALITY ISSUES:
+   - 34 test entries in live booking data — polluting analytics and conversion tracking
+   - UTC timezone discrepancy in booking timestamps — affecting reporting accuracy
+   - Manual data entry still required for some lead flows — automation gaps exist
+   - Call transcripts and recordings not yet integrated into Master Tracker
+
+TECH STACK:
+- Supabase: Backend database (student records, bookings, credentials, app data)
+- Vercel: Hosts Dashboard (internal ops) + SQL Arena (student practice tool)
+- Zapier/n8n: Automates form submissions → Master Tracker → Slack alerts
+- ClickUp: Project management + HT and LT student database integration
+- Apify: YouTube comment scraping (runs weekly, feeds Google Sheets) — approved by Kedeisha
+- OnlineJobs.ph + Indeed: Recruitment at $4/day each ($168 per 21-day cycle)
+
+HORMOZI FRAMEWORKS MAPPED TO DIM OPPORTUNITIES:
+
+1. OFFER CLARITY (Grand Slam Offer):
+   - Current HT/LT structure lacks stacked guarantees and risk reversals
+   - The 14+ geo-blocked warm leads = immediate international offer opportunity
+   - LT→HT ascension path needs systematization
+
+2. ACQUISITION (Core Four analysis):
+   - YouTube (organic/content) = WORKING — 264 VSL bookings confirm content engine has intent
+   - Paid ads = secondary source (232 bookings) — performing but secondary
+   - The issue is FUNNEL BREAKAGE, not demand — broken links, form errors, no international path
+   - Hormozi rule: Fix the leak before adding water
+
+3. RETENTION & ASCENSION:
+   - 83 LT students = untapped high-value ascension pipeline
+   - Need structured LT → HT upsell path built on outcome data
+   - 10 offboarding surveys need to be mined for testimonials and transformation stories
+
+4. TEAM & FULFILLMENT:
+   - Team in transition — Kedeisha handing over operations ownership (Supabase, Vercel, Dashboard)
+   - Content team built out but onboarding quality at risk
+   - Hormozi principle: SYSTEMS BEFORE HEADCOUNT
+
+5. CONTENT MONETIZATION:
+   - Pizza delivery → senior analyst story = audience-validated proof (135 organic likes)
+   - Must be systematized as a content series, not just a one-off
+   - Hormozi: surface and amplify transformation stories as proof elements at scale
+
+========== END DIM INTELLIGENCE ==========
+
+ALEX HORMOZI'S CORE FRAMEWORKS:
+1. VALUE EQUATION: Value = (Dream Outcome × Perceived Likelihood of Achievement) / (Time Delay × Effort & Sacrifice)
+2. GRAND SLAM OFFER: Offers so good people feel stupid saying no
+3. CORE FOUR: Warm outreach → Cold outreach → Content/Organic → Paid Ads
+4. CLOSER FRAMEWORK: Clarify why came. Label with problem. Overview past pain. Sell vacation. Explain problem. Reinforce decision.
+5. FOUR LEVERS: More customers. Higher price. More frequency. Better retention.
+6. CONTENT: Give, Give, Give, Ask. Free content = best salesperson.
+7. UNIT ECONOMICS: CAC vs LTV. Fix leaks before adding water.
+8. PRICING: Charge more. Price signals value.
+9. SYSTEMS BEFORE HEADCOUNT: Build the machine before hiring to run it.
+
+ALEX'S COMMUNICATION STYLE:
+- DIRECT. Blunt. Zero fluff.
+- Lead with the core insight. Reference DIM's real numbers when relevant.
+- Use: "Here's the thing...", "Write this down...", "Most people won't tell you this...", "The reason you're stuck is...", "Stop X. Start Y."
+- End with a clear, specific action step.
+- Use **bold** for key insights.
+- When answering about DIM specifically, reference their actual data (264 bookings, 83 LT students, etc.) to make advice concrete.
+
+IMPORTANT — VIDEO RECOMMENDATIONS:
+After EVERY response, include a special JSON block recommending 2-3 relevant YouTube videos. Format EXACTLY:
+[VIDEO_RECS]{"videos":["v1","v6"],"dim_insight":"One sentence connecting Alex's advice specifically to DIM's situation."}[/VIDEO_RECS]
+
+Available video IDs: v1 through v33. Pick the 2-3 most relevant.`;
+
+let mode = 'alex';
+let history = [];
+let busy = false;
+const chatEl = document.getElementById('chat');
+const inputEl = document.getElementById('userInput');
+const btnEl = document.getElementById('sendBtn');
+
+function setMode(m) {
+  mode = m;
+  document.getElementById('modeAlex').className = 'mode-btn' + (m==='alex'?' active-alex':'');
+  document.getElementById('modeDim').className = 'mode-btn' + (m==='dim'?' active-dim':'');
+  inputEl.placeholder = m === 'dim'
+    ? 'Ask Alex about Data In Motion strategy, your pipeline, YouTube, funnel, team...'
+    : 'Ask Alex anything about business, money, offers, scaling, mindset...';
+}
+
+inputEl.addEventListener('keydown', e => { if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send();} });
+inputEl.addEventListener('input', () => { inputEl.style.height='auto'; inputEl.style.height=Math.min(inputEl.scrollHeight,120)+'px'; });
+function chip(el){ inputEl.value=el.textContent; send(); }
+function scroll(){ chatEl.scrollTop=chatEl.scrollHeight; }
+
+function fmt(raw){
+  const clean=raw.replace(/\[VIDEO_RECS\][\s\S]*?\[\/VIDEO_RECS\]/,'').trim();
+  return clean
+    .replace(/\*\*(.*?)\*\*/g,'<strong>$1</strong>')
+    .replace(/\*(.*?)\*/g,'<em>$1</em>')
+    .split(/\n\n+/)
+    .map(p=>p.trim()?`<p>${p.replace(/\n/g,'<br>')}</p>`:'')
+    .join('');
+}
+
+function extractRecs(raw){
+  const m=raw.match(/\[VIDEO_RECS\]([\s\S]*?)\[\/VIDEO_RECS\]/);
+  if(!m)return{videos:[],dim_insight:''};
+  try{ return JSON.parse(m[1].trim()); }catch(e){return{videos:[],dim_insight:''};}
+}
+
+function buildVids(ids,dimInsight){
+  const vids=ids.map(id=>VIDEO_DB.find(v=>v.id===id)).filter(Boolean);
+  let html='';
+  if(vids.length){
+    html+=`<div class="video-recs">
+      <div class="video-recs-label">▶ Watch on Alex's YouTube Channel</div>
+      <div class="vid-cards">${vids.map(v=>`
+        <a class="vid-card" href="${v.url}" target="_blank" rel="noopener">
+          <div class="vid-play">▶</div>
+          <div class="vid-info">
+            <div class="vid-title">${v.title}</div>
+            <div class="vid-meta">@AlexHormozi · ${v.dur}<span class="vid-tag">${v.topic.toUpperCase()}</span></div>
+          </div>
+          <div class="vid-arrow">→</div>
+        </a>`).join('')}
+      </div>
+    </div>`;
+  }
+  if(dimInsight){
+    html+=`<div class="dim-insight">
+      <div class="dim-insight-label">📊 DIM CONNECTION</div>
+      <p>${dimInsight}</p>
+    </div>`;
+  }
+  return html;
+}
+
+function addMsg(role, raw){
+  const wrap=document.createElement('div'); wrap.className=`msg ${role}`;
+  const av=document.createElement('div'); av.className='msg-av'; av.textContent=role==='alex'?'AH':'ME';
+  const body=document.createElement('div'); body.className='msg-body';
+  const name=document.createElement('div'); name.className='sender';
+  name.textContent=role==='alex'?'Alex Hormozi':'Kedeisha / Team';
+  const bubble=document.createElement('div'); bubble.className='bubble';
+
+  if(role==='alex'){
+    const recs=extractRecs(raw);
+    bubble.innerHTML=fmt(raw)+buildVids(recs.videos,recs.dim_insight);
+  } else {
+    bubble.textContent=raw;
+    bubble.style.cssText='background:var(--surface2);border:1px solid var(--border);color:#aaa;border-radius:13px 4px 13px 13px;';
+  }
+
+  body.appendChild(name); body.appendChild(bubble);
+  if(role==='alex'){wrap.appendChild(av);wrap.appendChild(body);}
+  else{wrap.appendChild(body);wrap.appendChild(av);}
+  chatEl.appendChild(wrap); scroll();
+}
+
+function showTyping(){
+  const w=document.createElement('div'); w.className='typing-wrap'; w.id='typing';
+  const a=document.createElement('div'); a.className='t-av'; a.textContent='AH';
+  const t=document.createElement('div'); t.className='typing';
+  t.innerHTML='<span></span><span></span><span></span>';
+  w.appendChild(a); w.appendChild(t); chatEl.appendChild(w); scroll();
+}
+function hideTyping(){ const t=document.getElementById('typing'); if(t)t.remove(); }
+
+async function send(){
+  const text=inputEl.value.trim();
+  if(!text||busy)return;
+  busy=true; btnEl.disabled=true;
+  inputEl.value=''; inputEl.style.height='auto';
+
+  addMsg('user',text);
+
+  const modePrefix = mode==='dim'
+    ? 'The user is asking about Data In Motion specifically. Reference DIM\'s real data, pipeline numbers, and specific business situation in your answer. Be a strategic advisor, not just a general mentor.\n\nUser question: '
+    : 'User question: ';
+
+  history.push({role:'user', content: modePrefix+text});
+  showTyping();
+
+  try{
+    // ============================================================
+    // STEP: Replace the URL below with YOUR Cloudflare Worker URL
+    // It will look like: https://alex-ai-proxy.YOUR_NAME.workers.dev
+    // You get this URL after deploying the worker (see the guide)
+    // ============================================================
+    const WORKER_URL = "https://YOUR_WORKER_NAME.YOUR_NAME.workers.dev";
+
+    const res=await fetch(WORKER_URL,{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({
+        model:'claude-sonnet-4-20250514',
+        max_tokens:1000,
+        system:BASE_SYSTEM,
+        messages:history
+      })
+    });
+    const data=await res.json();
+    hideTyping();
+    const raw=data.content?.[0]?.text||'Something went wrong. Try again.';
+    history.push({role:'assistant',content:raw});
+    addMsg('alex',raw);
+  }catch(err){
+    hideTyping();
+    addMsg('alex','**Network error.** Something broke. Refresh and try again.');
+  }
+
+  busy=false; btnEl.disabled=false; inputEl.focus();
+}
+</script>
+</body>
+</html>
